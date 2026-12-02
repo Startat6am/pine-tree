@@ -97,7 +97,7 @@ function OpenGift({ gift, onClose }) {
 }
 
 export default function App() {
-  const [gifts,setGifts] = useState(() => { try { return JSON.parse(localStorage.getItem('pine-tree-gifts')) || starterGifts; } catch { return starterGifts; } });
+  const [gifts,setGifts] = useState(() => { try { const encoded = new URLSearchParams(window.location.search).get('gifts'); if (encoded) { const bytes = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(bytes)); } return JSON.parse(localStorage.getItem('pine-tree-gifts')) || starterGifts; } catch { return starterGifts; } });
   const [showForm,setShowForm] = useState(false);
   const [opened,setOpened] = useState(null);
   const [copied,setCopied] = useState(false);
@@ -106,9 +106,9 @@ export default function App() {
     setGifts(next); localStorage.setItem('pine-tree-gifts',JSON.stringify(next)); setShowForm(false);
   };
   const share = async () => {
-    const url = window.location.href;
-    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(()=>setCopied(false),1800); }
-    catch { window.prompt('Скопируйте ссылку:',url); }
+    const url = new URL(window.location.href); const bytes = new TextEncoder().encode(JSON.stringify(gifts)); let binary = ''; bytes.forEach(b => binary += String.fromCharCode(b)); url.searchParams.set('gifts', btoa(binary));
+    try { await navigator.clipboard.writeText(url.toString()); setCopied(true); setTimeout(()=>setCopied(false),1800); }
+    catch { window.prompt('Скопируйте ссылку:',url.toString()); }
   };
   return <main className="app">
     <div className="year" aria-hidden="true">2027</div>
