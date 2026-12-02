@@ -1,5 +1,5 @@
-import React, { Suspense, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei';
 import { Gift, Plus, RotateCcw, X, Link2, Check, Eye, EyeOff } from 'lucide-react';
 import spruceTreeUrl from './spruce-tree.glb';
@@ -52,7 +52,7 @@ function Tree() {
     }
     return items;
   }, []);
-  return <group scale={0.6}>
+  return <group scale={0.45}>
     <primitive object={model} scale={1.75} position={[0, 0, 0]} />
     {ornaments.map((p, i) => <mesh key={i} position={p.slice(0,3)}>
       <sphereGeometry args={[0.075, 16, 16]} />
@@ -61,6 +61,17 @@ function Tree() {
     <mesh position={[0, 4.66, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#e8c77a" emissive="#a77a26" emissiveIntensity={0.35} metalness={0.8} /></mesh>
     <pointLight position={[0, 4.7, 0]} color="#f4d58c" intensity={1.2} distance={3} />
   </group>;
+}
+
+function ResponsiveCamera() {
+  const { camera, size } = useThree();
+  const isMobile = size.width < 700;
+  useEffect(() => {
+    camera.position.set(...(isMobile ? [8.5, 6.4, 11.5] : [7, 5.2, 9]));
+    camera.fov = isMobile ? 43 : 36;
+    camera.updateProjectionMatrix();
+  }, [camera, isMobile]);
+  return <OrbitControls makeDefault enablePan={false} target={isMobile ? [0, 1.05, 0] : [0, 0, 0]} minDistance={6} maxDistance={15} minPolarAngle={0.55} maxPolarAngle={1.48} />;
 }
 
 function GiftBox({ gift, index, onOpen }) {
@@ -102,6 +113,7 @@ function GiftBox({ gift, index, onOpen }) {
 
 function Scene({ gifts, onOpen }) {
   return <Canvas camera={{ position: [7,5.2,9], fov: 36 }} shadows dpr={[1,2]}>
+    <ResponsiveCamera />
     <color attach="background" args={['#101812']} />
     <fog attach="fog" args={['#101812', 12, 25]} />
     <ambientLight intensity={1.1} />
@@ -116,7 +128,6 @@ function Scene({ gifts, onOpen }) {
     </mesh>
     <ContactShadows position={[0,-0.045,0]} opacity={0.48} scale={12} blur={2.5} far={5} />
     <Environment preset="city" />
-    <OrbitControls makeDefault enablePan={false} minDistance={6} maxDistance={15} minPolarAngle={0.55} maxPolarAngle={1.48} />
   </Canvas>;
 }
 
