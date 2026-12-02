@@ -1,0 +1,124 @@
+import { useMemo, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { ContactShadows, Environment, OrbitControls, RoundedBox, Sparkles, Text } from '@react-three/drei';
+import { Gift, Plus, RotateCcw, X, LockKeyhole, Link2, Check } from 'lucide-react';
+
+const starterGifts = [
+  { id: 'gift-1', title: 'Маленькое чудо', recipient: 'Для тебя', message: 'Пусть новый год принесёт много поводов улыбаться. Счастливого 2027!', color: '#b83232', ribbon: '#e8c77a' },
+  { id: 'gift-2', title: 'Сюрприз', recipient: 'Для тебя', message: 'Ты можешь всё. Пусть 2027 станет твоим годом!', color: '#d2a64d', ribbon: '#f5e6bd' },
+  { id: 'gift-3', title: 'Тёплое пожелание', recipient: 'Для тебя', message: 'Больше радости, вдохновения и незабываемых моментов!', color: '#315b45', ribbon: '#e8c77a' },
+];
+
+function Tree() {
+  const ornaments = useMemo(() => {
+    const items = [];
+    for (let level = 0; level < 5; level++) {
+      const y = 0.9 + level * 0.72;
+      const radius = 1.48 - level * 0.235;
+      const count = 9 + level * 2;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + level * 0.36;
+        const r = radius * 0.88;
+        items.push([Math.cos(a) * r, y + Math.sin(i * 7.3) * 0.12, Math.sin(a) * r, (i + level) % 3 === 0 ? '#d9b45f' : (i % 2 ? '#a92e2e' : '#e8dfc9')]);
+      }
+    }
+    return items;
+  }, []);
+  return <group>
+    <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.19, 0.25, 0.7, 12]} /><meshStandardMaterial color="#68452b" roughness={1} /></mesh>
+    {[0,1,2,3,4].map((n) => <mesh key={n} position={[0, 0.9 + n * 0.72, 0]}>
+      <coneGeometry args={[1.58 - n * 0.25, 1.65, 12]} />
+      <meshStandardMaterial color={n % 2 ? '#24513a' : '#1c432f'} roughness={0.92} />
+    </mesh>)}
+    {ornaments.map((p, i) => <mesh key={i} position={p.slice(0,3)}>
+      <sphereGeometry args={[0.075, 16, 16]} />
+      <meshStandardMaterial color={p[3]} metalness={0.65} roughness={0.22} />
+    </mesh>)}
+    <mesh position={[0, 4.65, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#e8c77a" emissive="#a77a26" emissiveIntensity={0.35} metalness={0.8} /></mesh>
+    <pointLight position={[0, 4.7, 0]} color="#f4d58c" intensity={1.2} distance={3} />
+  </group>;
+}
+
+function GiftBox({ gift, index, onOpen }) {
+  const positions = [[-1.65,0.3,0.35],[0,0.3,0.65],[1.65,0.3,0.25],[-0.85,0.3,-1.05],[0.95,0.3,-1.05]];
+  const p = positions[index % positions.length];
+  return <group position={p} onClick={(e) => { e.stopPropagation(); onOpen(gift); }}>
+    <RoundedBox args={[0.88,0.62,0.78]} radius={0.07} smoothness={3} castShadow>
+      <meshStandardMaterial color={gift.color || '#b83232'} roughness={0.34} metalness={0.08} />
+    </RoundedBox>
+    <mesh position={[0,0.32,0]}><boxGeometry args={[0.96,0.13,0.86]} /><meshStandardMaterial color={gift.color || '#b83232'} roughness={0.3} /></mesh>
+    <mesh position={[0,0,0.01]}><boxGeometry args={[0.12,0.68,0.8]} /><meshStandardMaterial color={gift.ribbon || '#e8c77a'} metalness={0.5} roughness={0.25} /></mesh>
+    <mesh position={[0,0.36,0]}><boxGeometry args={[0.98,0.1,0.12]} /><meshStandardMaterial color={gift.ribbon || '#e8c77a'} metalness={0.5} roughness={0.25} /></mesh>
+    <mesh position={[0,0.48,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[0.16,0.035,8,20]} /><meshStandardMaterial color={gift.ribbon || '#e8c77a'} metalness={0.55} /></mesh>
+  </group>;
+}
+
+function Scene({ gifts, onOpen }) {
+  return <Canvas camera={{ position: [7,5.2,9], fov: 36 }} shadows dpr={[1,2]}>
+    <color attach="background" args={['#101812']} />
+    <fog attach="fog" args={['#101812', 12, 25]} />
+    <ambientLight intensity={1.1} />
+    <directionalLight position={[5,9,6]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]} />
+    <pointLight position={[-5,3,-4]} color="#d3a85e" intensity={32} distance={14} />
+    <Tree />
+    {gifts.map((gift,i) => <GiftBox key={gift.id} gift={gift} index={i} onOpen={onOpen} />)}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.06,0]} receiveShadow>
+      <circleGeometry args={[5.2,64]} /><meshStandardMaterial color="#18251c" roughness={0.94} />
+    </mesh>
+    <ContactShadows position={[0,-0.045,0]} opacity={0.48} scale={12} blur={2.5} far={5} />
+    <Environment preset="city" />
+    <OrbitControls makeDefault enablePan={false} minDistance={6} maxDistance={15} minPolarAngle={0.55} maxPolarAngle={1.48} />
+  </Canvas>;
+}
+
+function GiftForm({ onSave, onClose }) {
+  const [title,setTitle] = useState('');
+  const [recipient,setRecipient] = useState('');
+  const [message,setMessage] = useState('');
+  const [color,setColor] = useState('#b83232');
+  return <div className="modal-backdrop" onMouseDown={onClose}><form className="modal" onSubmit={(e) => { e.preventDefault(); onSave({ title: title || 'Подарок', recipient: recipient || 'Для тебя', message: message || 'Счастливого 2027!', color, ribbon: '#e8c77a' }); }} onMouseDown={e=>e.stopPropagation()}>
+    <button className="close" type="button" onClick={onClose}><X size={18}/></button>
+    <span className="eyebrow">НОВОГОДНИЙ СЮРПРИЗ</span><h2>Создать подарок</h2>
+    <label>Название<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Например, для Маши" /></label>
+    <label>Получатель<input value={recipient} onChange={e=>setRecipient(e.target.value)} placeholder="Имя получателя" /></label>
+    <label>Что внутри?<textarea value={message} onChange={e=>setMessage(e.target.value)} placeholder="Пожелание, промокод или ссылка…" rows={4}/></label>
+    <label>Цвет коробки<div className="colors">{['#b83232','#d2a64d','#315b45','#334e79','#9b6b86'].map(c=><button type="button" key={c} className={color===c?'selected':''} style={{background:c}} onClick={()=>setColor(c)}/>)}</div></label>
+    <button className="primary full" type="submit"><Plus size={17}/> Добавить под ёлку</button>
+  </form></div>;
+}
+
+function OpenGift({ gift, onClose }) {
+  return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal opened" onMouseDown={e=>e.stopPropagation()}>
+    <button className="close" onClick={onClose}><X size={18}/></button>
+    <div className="opened-icon"><Gift size={32}/></div><span className="eyebrow">ДЛЯ {gift.recipient.toUpperCase()}</span>
+    <h2>{gift.title}</h2><p className="gift-message">{gift.message}</p>
+    <button className="primary full" onClick={onClose}>Спасибо! <Check size={17}/></button>
+  </div></div>;
+}
+
+export default function App() {
+  const [gifts,setGifts] = useState(() => { try { return JSON.parse(localStorage.getItem('pine-tree-gifts')) || starterGifts; } catch { return starterGifts; } });
+  const [showForm,setShowForm] = useState(false);
+  const [opened,setOpened] = useState(null);
+  const [copied,setCopied] = useState(false);
+  const addGift = (gift) => {
+    const next = [...gifts,{...gift,id: crypto.randomUUID()}];
+    setGifts(next); localStorage.setItem('pine-tree-gifts',JSON.stringify(next)); setShowForm(false);
+  };
+  const share = async () => {
+    const url = window.location.href;
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(()=>setCopied(false),1800); }
+    catch { window.prompt('Скопируйте ссылку:',url); }
+  };
+  return <main className="app">
+    <div className="year" aria-hidden="true">2027</div>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark">✳</span> PINE <i>·</i> TREE</a><div className="top-actions"><span className="season-label">A LITTLE NEW YEAR MAGIC</span><button className="share" onClick={share}>{copied?<Check size={15}/>:<Link2 size={15}/>} {copied?'Скопировано':'Поделиться'}</button></div></header>
+    <section className="hero"><span className="eyebrow">С НОВЫМ ГОДОМ</span><h1>Пусть чудеса<br/><em>случаются.</em></h1><p>Вращай ёлку, выбирай подарок и открой своё маленькое чудо.</p></section>
+    <div className="scene"><Scene gifts={gifts} onOpen={setOpened}/></div>
+    <div className="scene-hint"><RotateCcw size={14}/> Перетаскивай, чтобы вращать</div>
+    <section className="gift-dock"><div className="dock-copy"><span className="eyebrow">ПОД ЁЛКОЙ</span><strong>{gifts.length} {gifts.length===1?'подарок':gifts.length<5?'подарка':'подарков'} ждут тебя</strong></div><button className="primary" onClick={()=>setShowForm(true)}><Plus size={17}/> Добавить подарок</button></section>
+    <footer><span>MADE WITH A LITTLE MAGIC</span><span>✳ &nbsp; 2027</span></footer>
+    {showForm&&<GiftForm onSave={addGift} onClose={()=>setShowForm(false)}/>}
+    {opened&&<OpenGift gift={opened} onClose={()=>setOpened(null)}/>}
+  </main>;
+}
