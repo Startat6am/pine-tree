@@ -52,7 +52,7 @@ function Tree() {
     }
     return items;
   }, []);
-  return <group scale={0.45}>
+  return <group scale={0.5625}>
     <primitive object={model} scale={1.75} position={[0, 0, 0]} />
     {ornaments.map((p, i) => <mesh key={i} position={p.slice(0,3)}>
       <sphereGeometry args={[0.075, 16, 16]} />
