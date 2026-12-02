@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei';
-import { Gift, Plus, RotateCcw, X, Link2, Check, Eye, EyeOff } from 'lucide-react';
+import { Gift, Plus, RotateCcw, X, Check, Eye, EyeOff } from 'lucide-react';
 import spruceTreeUrl from './spruce-tree.glb';
 
 const starterGifts = [
@@ -169,7 +169,6 @@ export default function App() {
   });
   const [showForm,setShowForm] = useState(false);
   const [opened,setOpened] = useState(null);
-  const [copied,setCopied] = useState(false);
   const [showInterface,setShowInterface] = useState(true);
 
   const addGift = (gift) => {
@@ -178,26 +177,9 @@ export default function App() {
     localStorage.setItem('pine-tree-gifts',JSON.stringify(next));
     setShowForm(false);
   };
-  const share = async () => {
-    const url = new URL(window.location.href);
-    const bytes = new TextEncoder().encode(JSON.stringify(gifts));
-    let binary = '';
-    bytes.forEach(b => binary += String.fromCharCode(b));
-    url.searchParams.set('gifts', btoa(binary));
-    try {
-      await navigator.clipboard.writeText(url.toString());
-      setCopied(true);
-      window.setTimeout(()=>setCopied(false),1800);
-    } catch { window.prompt('Скопируйте ссылку:',url.toString()); }
-  };
-
   return <main className={`app${showInterface ? '' : ' immersive'}`}>
     <div className="year" aria-hidden="true">2027</div>
     {showInterface && <>
-      <header className="topbar">
-        <a className="brand" href="#"><span className="brand-mark">✳</span> PINE <i>·</i> TREE</a>
-        <div className="top-actions"><span className="season-label">A LITTLE NEW YEAR MAGIC</span><button className="share" onClick={share}>{copied?<Check size={15}/>:<Link2 size={15}/>} {copied?'Скопировано':'Поделиться'}</button></div>
-      </header>
       <section className="hero"><span className="eyebrow">С НОВЫМ ГОДОМ</span><h1>Пусть чудеса<br/><em>случаются.</em></h1><p>Вращай ёлку, выбирай подарок и открой своё маленькое чудо.</p></section>
     </>}
     <div className="scene"><Scene gifts={gifts} onOpen={setOpened}/></div>
