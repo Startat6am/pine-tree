@@ -9,6 +9,23 @@ const starterGifts = [
   { id: 'gift-3', title: 'Тёплое пожелание', recipient: 'Для тебя', message: 'Больше радости, вдохновения и незабываемых моментов!', color: '#315b45', ribbon: '#e8c77a' },
 ];
 
+class TreeErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error) { console.error('Grab3D tree failed to load:', error); }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function ProceduralTree() {
+  return <group position={[0, 0, 0]}>
+    <mesh position={[0, 0.55, 0]} castShadow><cylinderGeometry args={[0.16, 0.2, 1.1, 12]} /><meshStandardMaterial color="#69452b" roughness={0.9} /></mesh>
+    {[0,1,2,3,4].map((level) => <mesh key={level} position={[0, 0.9 + level * 0.72, 0]} castShadow receiveShadow>
+      <coneGeometry args={[1.75 - level * 0.29, 1.55, 10]} />
+      <meshStandardMaterial color={level % 2 ? "#17442d" : "#1d5035"} roughness={0.92} />
+    </mesh>)}
+  </group>;
+}
+
 function Tree() {
   const { scene } = useGLTF('https://grab3d.com/dl/spruce-tree/spruce-tree.glb');
   const model = useMemo(() => {
@@ -89,7 +106,9 @@ function Scene({ gifts, onOpen }) {
     <ambientLight intensity={1.1} />
     <directionalLight position={[5,9,6]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]} />
     <pointLight position={[-5,3,-4]} color="#d3a85e" intensity={32} distance={14} />
-    <Suspense fallback={null}><Tree /></Suspense>
+    <TreeErrorBoundary fallback={<ProceduralTree />}>
+      <Suspense fallback={<ProceduralTree />}><Tree /></Suspense>
+    </TreeErrorBoundary>
     {gifts.map((gift,i) => <GiftBox key={gift.id} gift={gift} index={i} onOpen={onOpen} />)}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.06,0]} receiveShadow>
       <circleGeometry args={[5.2,64]} /><meshStandardMaterial color="#18251c" roughness={0.94} />
