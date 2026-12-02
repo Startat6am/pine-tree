@@ -2,6 +2,7 @@ import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei';
 import { Gift, Plus, RotateCcw, X, Link2, Check, Eye, EyeOff } from 'lucide-react';
+import spruceTreeUrl from './spruce-tree.glb';
 
 const starterGifts = [
   { id: 'gift-1', title: 'Маленькое чудо', recipient: 'Для тебя', message: 'Пусть новый год принесёт много поводов улыбаться. Счастливого 2027!', color: '#b83232', ribbon: '#e8c77a' },
@@ -27,7 +28,7 @@ function ProceduralTree() {
 }
 
 function Tree() {
-  const { scene } = useGLTF('https://grab3d.com/dl/spruce-tree/spruce-tree.glb');
+  const { scene } = useGLTF(spruceTreeUrl);
   const model = useMemo(() => {
     const clone = scene.clone(true);
     clone.traverse((object) => {
