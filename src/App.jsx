@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls, RoundedBox } from '@react-three/drei';
-import { Gift, Plus, RotateCcw, X, Link2, Check } from 'lucide-react';
+import { Gift, Plus, RotateCcw, X, Link2, Check, Eye, EyeOff } from 'lucide-react';
 
 const starterGifts = [
   { id: 'gift-1', title: 'Маленькое чудо', recipient: 'Для тебя', message: 'Пусть новый год принесёт много поводов улыбаться. Счастливого 2027!', color: '#b83232', ribbon: '#e8c77a' },
@@ -133,6 +133,7 @@ export default function App() {
   const [showForm,setShowForm] = useState(false);
   const [opened,setOpened] = useState(null);
   const [copied,setCopied] = useState(false);
+  const [showInterface,setShowInterface] = useState(true);
 
   const addGift = (gift) => {
     const next = [...gifts,{...gift,id: crypto.randomUUID()}];
@@ -153,17 +154,24 @@ export default function App() {
     } catch { window.prompt('Скопируйте ссылку:',url.toString()); }
   };
 
-  return <main className="app">
+  return <main className={`app${showInterface ? '' : ' immersive'}`}>
     <div className="year" aria-hidden="true">2027</div>
-    <header className="topbar">
-      <a className="brand" href="#"><span className="brand-mark">✳</span> PINE <i>·</i> TREE</a>
-      <div className="top-actions"><span className="season-label">A LITTLE NEW YEAR MAGIC</span><button className="share" onClick={share}>{copied?<Check size={15}/>:<Link2 size={15}/>} {copied?'Скопировано':'Поделиться'}</button></div>
-    </header>
-    <section className="hero"><span className="eyebrow">С НОВЫМ ГОДОМ</span><h1>Пусть чудеса<br/><em>случаются.</em></h1><p>Вращай ёлку, выбирай подарок и открой своё маленькое чудо.</p></section>
+    {showInterface && <>
+      <header className="topbar">
+        <a className="brand" href="#"><span className="brand-mark">✳</span> PINE <i>·</i> TREE</a>
+        <div className="top-actions"><span className="season-label">A LITTLE NEW YEAR MAGIC</span><button className="share" onClick={share}>{copied?<Check size={15}/>:<Link2 size={15}/>} {copied?'Скопировано':'Поделиться'}</button></div>
+      </header>
+      <section className="hero"><span className="eyebrow">С НОВЫМ ГОДОМ</span><h1>Пусть чудеса<br/><em>случаются.</em></h1><p>Вращай ёлку, выбирай подарок и открой своё маленькое чудо.</p></section>
+    </>}
     <div className="scene"><Scene gifts={gifts} onOpen={setOpened}/></div>
-    <div className="scene-hint"><RotateCcw size={14}/> Перетаскивай, чтобы вращать</div>
-    <section className="gift-dock"><div className="dock-copy"><span className="eyebrow">ПОД ЁЛКОЙ</span><strong>{gifts.length} {gifts.length===1?'подарок':gifts.length<5?'подарка':'подарков'} ждут тебя</strong></div><button className="primary" onClick={()=>setShowForm(true)}><Plus size={17}/> Добавить подарок</button></section>
-    <footer><span>MADE WITH A LITTLE MAGIC</span><span>✳ &nbsp; 2027</span></footer>
+    {showInterface && <>
+      <div className="scene-hint"><RotateCcw size={14}/> Перетаскивай, чтобы вращать</div>
+      <section className="gift-dock"><div className="dock-copy"><span className="eyebrow">ПОД ЁЛКОЙ</span><strong>{gifts.length} {gifts.length===1?'подарок':gifts.length<5?'подарка':'подарков'} ждут тебя</strong></div><button className="primary" onClick={()=>setShowForm(true)}><Plus size={17}/> Добавить подарок</button></section>
+      <footer><span>MADE WITH A LITTLE MAGIC</span><span>✳ &nbsp; 2027</span></footer>
+    </>}
+    <button className="view-toggle" onClick={()=>setShowInterface(value=>!value)} aria-label={showInterface ? 'Скрыть интерфейс' : 'Показать интерфейс'} title={showInterface ? 'Скрыть интерфейс' : 'Показать интерфейс'}>
+      {showInterface ? <EyeOff size={18}/> : <Eye size={18}/>}
+    </button>
     {showForm&&<GiftForm onSave={addGift} onClose={()=>setShowForm(false)}/>}
     {opened&&<OpenGift gift={opened} onClose={()=>setOpened(null)}/>}
   </main>;
