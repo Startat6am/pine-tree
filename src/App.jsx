@@ -114,7 +114,6 @@ function GiftBox({ gift, index, onOpen }) {
 function Scene({ gifts, onOpen }) {
   return <Canvas camera={{ position: [7,5.2,9], fov: 36 }} shadows dpr={[1,2]}>
     <ResponsiveCamera />
-    <color attach="background" args={['#101812']} />
     <fog attach="fog" args={['#101812', 12, 25]} />
     <ambientLight intensity={1.1} />
     <directionalLight position={[5,9,6]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]} />
