@@ -44,7 +44,7 @@ function Tree() {
     const palette = ['#c63d35', '#e3bd68', '#eee7d6', '#426b83', '#b98a4e'];
     for (let level = 0; level < 8; level++) {
       const y = 0.72 + level * 0.86;
-      const radius = (1.62 - level * 0.195) * 2 + (level >= 3 ? (level === 6 ? 0.55 : level === 7 ? 0.45 : 0.15 + (level - 3) * 0.3) : 0);
+      const radius = (1.62 - level * 0.195) * 2 + (level >= 3 ? (level === 6 ? 0.95 : level === 7 ? 0.85 : 0.15 + (level - 3) * 0.3) : 0);
       const count = 8 + level * 2;
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + level * 0.42;
