@@ -44,7 +44,7 @@ function Tree() {
     const palette = ['#c63d35', '#e3bd68', '#eee7d6', '#426b83', '#b98a4e'];
     for (let level = 0; level < 8; level++) {
       const y = 0.72 + level * 0.86;
-      const radius = 3.62 - level * 0.195;
+      const radius = (1.62 - level * 0.195) * 2;
       const count = 8 + level * 2;
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + level * 0.42;
@@ -58,7 +58,7 @@ function Tree() {
   const lights = useMemo(() => Array.from({ length: 54 }, (_, i) => {
     const t = i / 53;
     const a = t * Math.PI * 2 * 5.2;
-    const radius = 3.62 - t * 1.43;
+    const radius = (1.62 - t * 1.43) * 2;
     return [Math.cos(a) * radius, 0.55 + t * 6.65, Math.sin(a) * radius];
   }), []);
   return <group scale={0.5625}>
