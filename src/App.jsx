@@ -42,10 +42,10 @@ function Tree() {
   const ornaments = useMemo(() => {
     const items = [];
     const palette = ['#c63d35', '#e3bd68', '#eee7d6', '#426b83', '#b98a4e'];
-    for (let level = 0; level < 5; level++) {
-      const y = 0.78 + level * 0.76;
-      const radius = 1.58 - level * 0.285;
-      const count = 7 + level * 2;
+    for (let level = 0; level < 8; level++) {
+      const y = 0.72 + level * 0.86;
+      const radius = 1.62 - level * 0.195;
+      const count = 8 + level * 2;
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + level * 0.42;
         const color = palette[(i + level * 2) % palette.length];
@@ -57,9 +57,9 @@ function Tree() {
   }, []);
   const lights = useMemo(() => Array.from({ length: 54 }, (_, i) => {
     const t = i / 53;
-    const a = t * Math.PI * 2 * 4.2;
-    const radius = 1.58 - t * 1.28;
-    return [Math.cos(a) * radius, 0.55 + t * 3.55, Math.sin(a) * radius];
+    const a = t * Math.PI * 2 * 5.2;
+    const radius = 1.62 - t * 1.43;
+    return [Math.cos(a) * radius, 0.55 + t * 6.65, Math.sin(a) * radius];
   }), []);
   return <group scale={0.5625}>
     <primitive object={model} scale={1.75} position={[0, 0, 0]} />
@@ -81,8 +81,8 @@ function Tree() {
       <sphereGeometry args={[0.035, 10, 10]} />
       <meshStandardMaterial color={i % 3 === 0 ? '#f5d98b' : '#f0e5bd'} emissive={i % 3 === 0 ? '#f5bd54' : '#c9b879'} emissiveIntensity={1.8} />
     </mesh>)}
-    <mesh position={[0, 4.66, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#e8c77a" emissive="#a77a26" emissiveIntensity={0.35} metalness={0.8} /></mesh>
-    <pointLight position={[0, 4.7, 0]} color="#f4d58c" intensity={1.2} distance={3} />
+    <mesh position={[0, 7.48, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#e8c77a" emissive="#a77a26" emissiveIntensity={0.35} metalness={0.8} /></mesh>
+    <pointLight position={[0, 7.5, 0]} color="#f4d58c" intensity={1.2} distance={3} />
   </group>;
 }
 
