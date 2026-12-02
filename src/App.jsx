@@ -1,6 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, OrbitControls, RoundedBox } from '@react-three/drei';
+import { ContactShadows, Environment, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei';
 import { Gift, Plus, RotateCcw, X, Link2, Check, Eye, EyeOff } from 'lucide-react';
 
 const starterGifts = [
@@ -10,31 +10,37 @@ const starterGifts = [
 ];
 
 function Tree() {
+  const { scene } = useGLTF('https://grab3d.com/dl/spruce-tree/spruce-tree.glb');
+  const model = useMemo(() => {
+    const clone = scene.clone(true);
+    clone.traverse((object) => {
+      if (object.isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+    return clone;
+  }, [scene]);
   const ornaments = useMemo(() => {
     const items = [];
     for (let level = 0; level < 5; level++) {
-      const y = 0.9 + level * 0.72;
-      const radius = 1.48 - level * 0.235;
-      const count = 9 + level * 2;
+      const y = 0.8 + level * 0.76;
+      const radius = 1.52 - level * 0.27;
+      const count = 8 + level * 2;
       for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2 + level * 0.36;
-        const r = radius * 0.88;
-        items.push([Math.cos(a) * r, y + Math.sin(i * 7.3) * 0.12, Math.sin(a) * r, (i + level) % 3 === 0 ? '#d9b45f' : (i % 2 ? '#a92e2e' : '#e8dfc9')]);
+        const a = (i / count) * Math.PI * 2 + level * 0.42;
+        items.push([Math.cos(a) * radius, y + Math.sin(i * 5.7) * 0.08, Math.sin(a) * radius, (i + level) % 3 === 0 ? '#d9b45f' : (i % 2 ? '#a92e2e' : '#e8dfc9')]);
       }
     }
     return items;
   }, []);
   return <group>
-    <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.19, 0.25, 0.7, 12]} /><meshStandardMaterial color="#68452b" roughness={1} /></mesh>
-    {[0,1,2,3,4].map((n) => <mesh key={n} position={[0, 0.9 + n * 0.72, 0]}>
-      <coneGeometry args={[1.58 - n * 0.25, 1.65, 12]} />
-      <meshStandardMaterial color={n % 2 ? '#24513a' : '#1c432f'} roughness={0.92} />
-    </mesh>)}
+    <primitive object={model} scale={1.75} position={[0, 0, 0]} />
     {ornaments.map((p, i) => <mesh key={i} position={p.slice(0,3)}>
       <sphereGeometry args={[0.075, 16, 16]} />
       <meshStandardMaterial color={p[3]} metalness={0.65} roughness={0.22} />
     </mesh>)}
-    <mesh position={[0, 4.65, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#e8c77a" emissive="#a77a26" emissiveIntensity={0.35} metalness={0.8} /></mesh>
+    <mesh position={[0, 4.66, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#e8c77a" emissive="#a77a26" emissiveIntensity={0.35} metalness={0.8} /></mesh>
     <pointLight position={[0, 4.7, 0]} color="#f4d58c" intensity={1.2} distance={3} />
   </group>;
 }
@@ -83,7 +89,7 @@ function Scene({ gifts, onOpen }) {
     <ambientLight intensity={1.1} />
     <directionalLight position={[5,9,6]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]} />
     <pointLight position={[-5,3,-4]} color="#d3a85e" intensity={32} distance={14} />
-    <Tree />
+    <Suspense fallback={null}><Tree /></Suspense>
     {gifts.map((gift,i) => <GiftBox key={gift.id} gift={gift} index={i} onOpen={onOpen} />)}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.06,0]} receiveShadow>
       <circleGeometry args={[5.2,64]} /><meshStandardMaterial color="#18251c" roughness={0.94} />
