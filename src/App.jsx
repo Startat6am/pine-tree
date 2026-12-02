@@ -62,7 +62,7 @@ function Tree() {
     return [Math.cos(a) * radius, 0.55 + t * 6.65, Math.sin(a) * radius];
   }), []);
   return <group scale={0.5625}>
-    <primitive object={model} scale={1.75} position={[0, 0, 0]} />
+    <primitive object={model} scale={[3.5, 1.75, 3.5]} position={[0, 0, 0]} />
     {ornaments.map((item, i) => <group key={i} position={item.position}>
       <mesh castShadow>
         <sphereGeometry args={[item.size, 20, 20]} />
