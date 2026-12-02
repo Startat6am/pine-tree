@@ -41,22 +41,45 @@ function Tree() {
   }, [scene]);
   const ornaments = useMemo(() => {
     const items = [];
+    const palette = ['#c63d35', '#e3bd68', '#eee7d6', '#426b83', '#b98a4e'];
     for (let level = 0; level < 5; level++) {
-      const y = 0.8 + level * 0.76;
-      const radius = 1.52 - level * 0.27;
-      const count = 8 + level * 2;
+      const y = 0.78 + level * 0.76;
+      const radius = 1.58 - level * 0.285;
+      const count = 7 + level * 2;
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + level * 0.42;
-        items.push([Math.cos(a) * radius, y + Math.sin(i * 5.7) * 0.08, Math.sin(a) * radius, (i + level) % 3 === 0 ? '#d9b45f' : (i % 2 ? '#a92e2e' : '#e8dfc9')]);
+        const color = palette[(i + level * 2) % palette.length];
+        const size = i % 4 === 0 ? 0.145 : 0.12;
+        items.push({ position: [Math.cos(a) * radius, y + Math.sin(i * 5.7) * 0.08, Math.sin(a) * radius], color, size });
       }
     }
     return items;
   }, []);
+  const lights = useMemo(() => Array.from({ length: 54 }, (_, i) => {
+    const t = i / 53;
+    const a = t * Math.PI * 2 * 4.2;
+    const radius = 1.58 - t * 1.28;
+    return [Math.cos(a) * radius, 0.55 + t * 3.55, Math.sin(a) * radius];
+  }), []);
   return <group scale={0.5625}>
     <primitive object={model} scale={1.75} position={[0, 0, 0]} />
-    {ornaments.map((p, i) => <mesh key={i} position={p.slice(0,3)}>
-      <sphereGeometry args={[0.075, 16, 16]} />
-      <meshStandardMaterial color={p[3]} metalness={0.65} roughness={0.22} />
+    {ornaments.map((item, i) => <group key={i} position={item.position}>
+      <mesh castShadow>
+        <sphereGeometry args={[item.size, 20, 20]} />
+        <meshStandardMaterial color={item.color} metalness={0.72} roughness={0.18} />
+      </mesh>
+      <mesh position={[0, item.size * 0.92, 0]}>
+        <cylinderGeometry args={[0.035, 0.045, 0.055, 8]} />
+        <meshStandardMaterial color="#d9bd79" metalness={0.8} roughness={0.2} />
+      </mesh>
+      <mesh position={[0, item.size * 1.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.035, 0.009, 6, 12]} />
+        <meshStandardMaterial color="#e8d8ae" metalness={0.8} roughness={0.2} />
+      </mesh>
+    </group>)}
+    {lights.map((position, i) => <mesh key={i} position={position}>
+      <sphereGeometry args={[0.035, 10, 10]} />
+      <meshStandardMaterial color={i % 3 === 0 ? '#f5d98b' : '#f0e5bd'} emissive={i % 3 === 0 ? '#f5bd54' : '#c9b879'} emissiveIntensity={1.8} />
     </mesh>)}
     <mesh position={[0, 4.66, 0]}><octahedronGeometry args={[0.24, 0]} /><meshStandardMaterial color="#e8c77a" emissive="#a77a26" emissiveIntensity={0.35} metalness={0.8} /></mesh>
     <pointLight position={[0, 4.7, 0]} color="#f4d58c" intensity={1.2} distance={3} />
